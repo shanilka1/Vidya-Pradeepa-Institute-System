@@ -4,7 +4,11 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 
+import React from 'react';
+import { TemplateDemo } from './components/TemplateDemo.jsx';
+
 function App() {
+  return <TemplateDemo />;
   const [count, setCount] = useState(0)
 
   return (
