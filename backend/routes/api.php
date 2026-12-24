@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\HallController;
+use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -18,7 +20,7 @@ Route::get('/health', function () {
     try {
         DB::connection()->getPdo();
         $dbConnected = true;
-    } catch (\Throwable) {
+    } catch (Throwable) {
         $dbConnected = false;
     }
 
@@ -30,7 +32,16 @@ Route::get('/health', function () {
             'connected' => $dbConnected,
         ],
     ], $dbConnected ? 200 : 503);
+
 });
+
+Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects_list');
+Route::post('/subjects', [SubjectController::class, 'store'])->name('subject_create');
+Route::put('/subjects/{id}', [SubjectController::class, 'update'])->whereNumber('id')->name('subject_update');
+Route::delete('/subjects/{id}', [SubjectController::class, 'destroy'])->whereNumber('id')->name('subject_delete');
+
+Route::get('/halls', [HallController::class, 'index'])->name('halls_list');
+Route::post('/halls', [HallController::class, 'store'])->name('hall_create');
 
 // Team 01 (Leader: LMMD Silva) - Admin, Student/Parent Registration & POS Billing
 Route::prefix('admin')->group(function (): void {
