@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClassController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\DB;
@@ -32,16 +33,25 @@ Route::get('/health', function () {
             'connected' => $dbConnected,
         ],
     ], $dbConnected ? 200 : 503);
-
 });
 
+// Subject routes
 Route::get('/subjects', [SubjectController::class, 'index'])->name('subjects_list');
 Route::post('/subjects', [SubjectController::class, 'store'])->name('subject_create');
 Route::put('/subjects/{id}', [SubjectController::class, 'update'])->whereNumber('id')->name('subject_update');
 Route::delete('/subjects/{id}', [SubjectController::class, 'destroy'])->whereNumber('id')->name('subject_delete');
 
+// Hall routes
 Route::get('/halls', [HallController::class, 'index'])->name('halls_list');
 Route::post('/halls', [HallController::class, 'store'])->name('hall_create');
+
+// Class routes
+Route::get('/classes', [ClassController::class, 'index'])->name('classes_list');
+Route::post('/classes', [ClassController::class, 'store'])->name('class_create');
+Route::put('/classes/{id}', [ClassController::class, 'update'])->whereNumber('id')->name('class_update');
+Route::patch('/classes/{id}/deactivate', [ClassController::class, 'deactivate'])
+    ->whereNumber('id')
+    ->name('class_deactivate');
 
 // Team 01 (Leader: LMMD Silva) - Admin, Student/Parent Registration & POS Billing
 Route::prefix('admin')->group(function (): void {
