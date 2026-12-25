@@ -4,6 +4,7 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HallController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +79,10 @@ Route::get('/expense-categories', [ExpenseController::class, 'categories'])->nam
 Route::post('/expenses', [ExpenseController::class, 'store'])->name('expense_create');
 Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses_list');
 Route::get('/expenses/by-category', [ExpenseController::class, 'byCategory'])->name('expenses_by_category');
+
+// Admin reports
+Route::get('/reports/dashboard-counts', [ReportController::class, 'dashboardCounts'])->name('dashboard_counts');
+Route::get('/reports/monthly-profit', [ReportController::class, 'monthlyProfit'])->name('monthly_profit');
 
 // Team 01 (Leader: LMMD Silva) - Admin, Student/Parent Registration & POS Billing
 Route::prefix('admin')->group(function (): void {
