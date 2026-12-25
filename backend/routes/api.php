@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\HallController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SubjectController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,13 @@ Route::delete('/subjects/{id}', [SubjectController::class, 'destroy'])->whereNum
 // Hall routes
 Route::get('/halls', [HallController::class, 'index'])->name('halls_list');
 Route::post('/halls', [HallController::class, 'store'])->name('hall_create');
+
+// Timetable and schedule routes
+Route::get('/timetable', [ScheduleController::class, 'timetable'])->name('timetable');
+Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedule_create');
+Route::delete('/schedules/{id}', [ScheduleController::class, 'destroy'])
+    ->whereNumber('id')
+    ->name('schedule_delete');
 
 // Class routes
 Route::get('/classes', [ClassController::class, 'index'])->name('classes_list');
