@@ -28,6 +28,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'dev_user_id' => env('DEV_USER_ID'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

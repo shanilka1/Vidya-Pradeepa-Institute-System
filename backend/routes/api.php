@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SubjectController;
@@ -71,6 +72,12 @@ Route::get('/classes/{classId}/roster', [EnrollmentController::class, 'roster'])
     ->whereNumber('classId')
     ->name('class_roster');
 Route::get('/classes/popular', [EnrollmentController::class, 'popular'])->name('popular_classes');
+
+// Expense routes
+Route::get('/expense-categories', [ExpenseController::class, 'categories'])->name('expense_categories_list');
+Route::post('/expenses', [ExpenseController::class, 'store'])->name('expense_create');
+Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses_list');
+Route::get('/expenses/by-category', [ExpenseController::class, 'byCategory'])->name('expenses_by_category');
 
 // Team 01 (Leader: LMMD Silva) - Admin, Student/Parent Registration & POS Billing
 Route::prefix('admin')->group(function (): void {
