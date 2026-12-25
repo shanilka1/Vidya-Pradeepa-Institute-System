@@ -37,6 +37,18 @@ class ScheduleController extends Controller
         ]);
 
         $result = DB::transaction(function () use ($validated): array {
+            // Query: schedule_class_active
+            $activeClasses = DB::select(
+                "SELECT class_id FROM classes
+                WHERE class_id = :class_id AND status = 'ACTIVE'
+                FOR SHARE",
+                ['class_id' => $validated['class_id']],
+            );
+
+            if ($activeClasses === []) {
+                return ['inactive_class' => true];
+            }
+
             // Serialize schedule changes before checking for timetable conflicts.
             DB::statement('LOCK TABLE class_schedules IN SHARE ROW EXCLUSIVE MODE');
 
@@ -97,6 +109,10 @@ class ScheduleController extends Controller
                 'schedule' => $schedules[0],
             ];
         });
+
+        if ($result['inactive_class'] ?? false) {
+            return response()->json(['message' => 'Schedules can only be created for active classes.'], 422);
+        }
 
         if ($result['conflict']) {
             return response()->json([

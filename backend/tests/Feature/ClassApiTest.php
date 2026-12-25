@@ -11,13 +11,37 @@ class ClassApiTest extends TestCase
 {
     public function test_classes_list_returns_json(): void
     {
+        $bindings = [];
         DB::shouldReceive('select')
             ->once()
-            ->andReturn([(object) ['class_id' => 1, 'class_name' => 'Grade 7 Maths', 'students' => 12]]);
+            ->andReturnUsing(function (string $sql, array $parameters) use (&$bindings): array {
+                $bindings = $parameters;
+
+                return [(object) ['class_id' => 1, 'class_name' => 'Grade 7 Maths', 'students' => 12]];
+            });
 
         $this->getJson('/api/classes')
             ->assertOk()
             ->assertJsonFragment(['class_id' => 1, 'class_name' => 'Grade 7 Maths', 'students' => 12]);
+
+        $this->assertSame(['status' => 'ACTIVE'], $bindings);
+    }
+
+    public function test_classes_list_accepts_inactive_and_all_status_filters(): void
+    {
+        DB::shouldReceive('select')
+            ->twice()
+            ->andReturn([]);
+
+        $this->getJson('/api/classes?status=INACTIVE')->assertOk();
+        $this->getJson('/api/classes?status=ALL')->assertOk();
+    }
+
+    public function test_classes_list_rejects_unknown_status_filter(): void
+    {
+        $this->getJson('/api/classes?status=PAUSED')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('status');
     }
 
     public function test_class_create_validates_fields_and_returns_created_json(): void

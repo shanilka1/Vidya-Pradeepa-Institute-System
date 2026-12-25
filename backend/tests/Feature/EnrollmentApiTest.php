@@ -29,7 +29,9 @@ class EnrollmentApiTest extends TestCase
 
     public function test_enroll_returns_conflict_when_upsert_returns_no_row(): void
     {
-        DB::shouldReceive('select')->once()->andReturn([]);
+        DB::shouldReceive('select')
+            ->twice()
+            ->andReturn([], [(object) ['status' => 'ACTIVE']]);
 
         $this->postJson('/api/enrollments', [
             'student_id' => 8,
@@ -38,6 +40,17 @@ class EnrollmentApiTest extends TestCase
         ])
             ->assertConflict()
             ->assertJson(['message' => 'already enrolled']);
+    }
+
+    public function test_enroll_returns_unprocessable_for_inactive_class(): void
+    {
+        DB::shouldReceive('select')
+            ->twice()
+            ->andReturn([], [(object) ['status' => 'INACTIVE']]);
+
+        $this->postJson('/api/enrollments', ['student_id' => 8, 'class_id' => 2])
+            ->assertUnprocessable()
+            ->assertJson(['message' => 'The selected class is inactive or does not exist.']);
     }
 
     public function test_enroll_validates_discount_range(): void

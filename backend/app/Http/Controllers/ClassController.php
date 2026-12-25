@@ -9,8 +9,12 @@ use Illuminate\Support\Facades\DB;
 
 class ClassController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'status' => ['sometimes', 'in:ACTIVE,INACTIVE,ALL'],
+        ]);
+
         // Query: classes_list
         $classes = DB::select(
             "SELECT c.class_id, c.class_name, c.grade, s.subject_name, t.full_name AS teacher,
@@ -20,8 +24,10 @@ class ClassController extends Controller
             JOIN subjects s ON s.subject_id = c.subject_id
             JOIN teachers t ON t.teacher_id = c.teacher_id
             LEFT JOIN enrollments e ON e.class_id = c.class_id AND e.status = 'ACTIVE'
+            WHERE :status IN ('ALL', c.status)
             GROUP BY c.class_id, s.subject_name, t.full_name
-            ORDER BY c.class_name"
+            ORDER BY c.class_name",
+            ['status' => $validated['status'] ?? 'ACTIVE'],
         );
 
         return response()->json($classes);

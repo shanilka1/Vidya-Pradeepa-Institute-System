@@ -38,6 +38,14 @@ class ScheduleApiTest extends TestCase
         DB::shouldReceive('transaction')
             ->once()
             ->andReturnUsing(fn (callable $callback) => $callback());
+        DB::shouldReceive('select')
+            ->once()
+            ->ordered()
+            ->andReturnUsing(function () use (&$operations): array {
+                $operations[] = 'schedule_class_active';
+
+                return [(object) ['class_id' => 1]];
+            });
         DB::shouldReceive('statement')
             ->once()
             ->ordered()
@@ -73,7 +81,7 @@ class ScheduleApiTest extends TestCase
             ->assertCreated()
             ->assertJson(['schedule_id' => 9, 'day_of_week' => 'MONDAY']);
 
-        $this->assertSame(['lock', 'hall_clash', 'teacher_clash', 'schedule_create'], $operations);
+        $this->assertSame(['schedule_class_active', 'lock', 'hall_clash', 'teacher_clash', 'schedule_create'], $operations);
     }
 
     public function test_schedule_create_returns_both_conflict_result_sets_without_inserting(): void
@@ -82,6 +90,9 @@ class ScheduleApiTest extends TestCase
             ->once()
             ->andReturnUsing(fn (callable $callback) => $callback());
         DB::shouldReceive('statement')->once()->andReturn(true);
+        DB::shouldReceive('select')
+            ->once()
+            ->andReturn([(object) ['class_id' => 1]]);
         DB::shouldReceive('select')
             ->twice()
             ->andReturn(
@@ -103,9 +114,32 @@ class ScheduleApiTest extends TestCase
             ]);
     }
 
+    public function test_schedule_create_rejects_inactive_class_before_conflict_checks(): void
+    {
+        DB::shouldReceive('transaction')
+            ->once()
+            ->andReturnUsing(fn (callable $callback) => $callback());
+        DB::shouldReceive('select')->once()->andReturn([]);
+        DB::shouldNotReceive('statement');
+
+        $this->postJson('/api/schedules', [
+            'class_id' => 1,
+            'hall_id' => 2,
+            'day' => 'MONDAY',
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+        ])
+            ->assertUnprocessable()
+            ->assertJson(['message' => 'Schedules can only be created for active classes.']);
+    }
+
     public function test_schedule_delete_returns_not_found_for_unknown_id(): void
     {
-        DB::shouldReceive('delete')->once()->andReturn(0);
+        DB::shouldReceive('delete')->twice()->andReturn(1, 0);
+
+        $this->deleteJson('/api/schedules/9')
+            ->assertOk()
+            ->assertJson(['message' => 'Schedule deleted.']);
 
         $this->deleteJson('/api/schedules/999')
             ->assertNotFound()

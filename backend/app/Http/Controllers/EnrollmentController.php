@@ -21,7 +21,8 @@ class EnrollmentController extends Controller
             // Query: enroll
             $enrollments = DB::select(
                 "INSERT INTO enrollments (student_id, class_id, discount_percent)
-                VALUES (:student_id, :class_id, :discount)
+                SELECT :student_id, class_id, :discount FROM classes
+                WHERE class_id = :class_id AND status = 'ACTIVE' FOR SHARE
                 ON CONFLICT (student_id, class_id)
                 DO UPDATE SET status = 'ACTIVE', discount_percent = EXCLUDED.discount_percent
                 WHERE enrollments.status <> 'ACTIVE'
@@ -41,6 +42,16 @@ class EnrollmentController extends Controller
         }
 
         if ($enrollments === []) {
+            // Query: enroll_class_status
+            $classes = DB::select(
+                'SELECT status FROM classes WHERE class_id = :class_id',
+                ['class_id' => $validated['class_id']],
+            );
+
+            if ($classes === [] || $classes[0]->status !== 'ACTIVE') {
+                return response()->json(['message' => 'The selected class is inactive or does not exist.'], 422);
+            }
+
             return response()->json(['message' => 'already enrolled'], 409);
         }
 
