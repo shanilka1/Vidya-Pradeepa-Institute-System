@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ClassController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SubjectController;
@@ -60,6 +61,16 @@ Route::put('/classes/{id}', [ClassController::class, 'update'])->whereNumber('id
 Route::patch('/classes/{id}/deactivate', [ClassController::class, 'deactivate'])
     ->whereNumber('id')
     ->name('class_deactivate');
+
+// Enrollment routes
+Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enroll');
+Route::patch('/enrollments/{id}/drop', [EnrollmentController::class, 'drop'])
+    ->whereNumber('id')
+    ->name('enrollment_drop');
+Route::get('/classes/{classId}/roster', [EnrollmentController::class, 'roster'])
+    ->whereNumber('classId')
+    ->name('class_roster');
+Route::get('/classes/popular', [EnrollmentController::class, 'popular'])->name('popular_classes');
 
 // Team 01 (Leader: LMMD Silva) - Admin, Student/Parent Registration & POS Billing
 Route::prefix('admin')->group(function (): void {
